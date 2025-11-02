@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: omegasite_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: omegasite_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: omegasite_app
+    environment:
+      MIX_ENV: prod
+      DATABASE_URL: ecto://postgres:postgres@postgres:5432/omegasite_dev
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-insecure-key-change-in-production}
+      PHX_HOST: localhost
+      PHX_SERVER: "true"
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/_build
+      - /app/deps
+    command: >
+      sh -c "mix ecto.migrate && bin/omegasite start"
+
+volumes:
+  postgres_data:

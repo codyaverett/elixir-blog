@@ -1,0 +1,11 @@
+.git
+.gitignore
+README.md
+node_modules
+_build
+deps
+.elixir_ls
+cover
+.tool-versions
+.env
+.env.local
